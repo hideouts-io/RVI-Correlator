@@ -171,7 +171,7 @@ enum LiveCaptureService {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         let status = try decoder.decode(LiveCaptureStatus.self, from: Data(contentsOf: url))
-        if status.phase == "running" && Date().timeIntervalSince(status.updatedAt) > 12 {
+        if (status.phase == "running" || status.phase == "stopping") && Date().timeIntervalSince(status.updatedAt) > 12 {
             throw StaleCaptureStatusError(diagnosticsPath: session.captureDirectory.appendingPathComponent("helper.stderr").path)
         }
         return status

@@ -45,6 +45,8 @@
 
 RVI tells an investigator what was visible at the iPhone's remote capture interface. PKTAP adds process, interface, and direction metadata to Mac traffic. Unified Log can provide context about Mac services and connections. The Correlator preserves those distinctions while placing observations on a shared timeline.
 
+See the [project page](https://hideouts.io/apps/rvi-correlator/) for a concise app overview.
+
 Two separate relationship views answer different questions:
 
 | Review | Question | Meaning |
@@ -71,6 +73,7 @@ Candidate explanations, focused evidence review, and the interpretation guide ar
 ## What It Does
 
 - Starts iPhone RVI, Mac PKTAP, and a targeted Mac Unified Log stream in one bounded session.
+- In current source, optionally adds one process-scoped iPhone OS trace stream through separately installed `pymobiledevice3`, with its own [clock, coverage, and interpretation limits](#optional-iphone-process-logs-experimental).
 - Discovers paired physical devices through CoreDevice and verifies their serials against the current USB I/O Registry; excludes simulators. A developer tunnel is not an RVI prerequisite.
 - Decodes growing PCAPNG files with separately installed TShark and refreshes the timeline during capture.
 - Imports existing PCAP/PCAPNG captures, including RVI-Sentinel output, and UTF-8 Unified Log JSON Lines.

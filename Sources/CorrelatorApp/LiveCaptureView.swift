@@ -147,7 +147,8 @@ extension ContentView {
                         }
                     }
                 }
-                if let liveWarning { Label(liveWarning, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange).textSelection(.enabled) }
+                if let liveHealthFailure { Label(liveHealthFailure, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange).textSelection(.enabled) }
+                if let liveWarning, liveWarning != liveHealthFailure { Label(liveWarning, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange).textSelection(.enabled) }
                 Text("RVI visibility is measured from captured packets. Loopback and inner VPN/tunnel traffic may remain unavailable. Unified Log collects default-level network and selected Apple-service events; other processes and redacted data may be absent.")
                     .font(.caption).foregroundStyle(.secondary)
             }
@@ -272,6 +273,7 @@ extension ContentView {
             do {
                 let status = try await Task.detached { try LiveCaptureService.status(session) }.value
                 guard liveSession?.id == session.id, !Task.isCancelled else { return }
+                if status != nil { liveHealthFailure = nil }
                 liveStatus = status
                 if status?.phase == "failed" {
                     await refreshLiveEvidence(session)
@@ -285,6 +287,10 @@ extension ContentView {
                     await finalizeLiveEvidence(session)
                     return
                 }
+            } catch let failure as StaleCaptureStatusError {
+                guard liveSession?.id == session.id, !Task.isCancelled else { return }
+                liveHealthFailure = failure.localizedDescription
+                await refreshLiveEvidence(session)
             } catch {
                 guard liveSession?.id == session.id, !Task.isCancelled else { return }
                 liveHealthFailure = error.localizedDescription

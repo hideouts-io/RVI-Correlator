@@ -45,6 +45,8 @@
 
 RVI tells an investigator what was visible at the iPhone's remote capture interface. PKTAP adds process, interface, and direction metadata to Mac traffic. Unified Log can provide context about Mac services and connections. The Correlator preserves those distinctions while placing observations on a shared timeline.
 
+See the [project page](https://hideouts.io/apps/rvi-correlator/) for a concise app overview.
+
 Two separate relationship views answer different questions:
 
 | Review | Question | Meaning |
@@ -71,6 +73,7 @@ Candidate explanations, focused evidence review, and the interpretation guide ar
 ## What It Does
 
 - Starts iPhone RVI, Mac PKTAP, and a targeted Mac Unified Log stream in one bounded session.
+- In current source, optionally adds one process-scoped iPhone OS trace stream through separately installed `pymobiledevice3`, with its own [clock, coverage, and interpretation limits](#optional-iphone-process-logs-experimental).
 - Discovers paired physical devices through CoreDevice and verifies their serials against the current USB I/O Registry; excludes simulators. A developer tunnel is not an RVI prerequisite.
 - Decodes growing PCAPNG files with separately installed TShark and refreshes the timeline during capture.
 - Imports existing PCAP/PCAPNG captures, including RVI-Sentinel output, and UTF-8 Unified Log JSON Lines.
@@ -168,6 +171,8 @@ The helper creates an `rviN` interface, validates the capture interfaces, and st
 | In-progress hash | Capture is still changing; final integrity information is not available yet. |
 
 Unified Log is not a packet collector, so packet counters do not apply. Default-level selection, privacy redaction, and stream loss can omit useful events.
+
+After readiness, a periodic `status.json` write failure leaves the last status intact and does not by itself stop the collectors. The app marks a status older than 12 seconds **HEALTH UNKNOWN**, keeps importing live evidence, and keeps polling so a later successful write can restore visible health. Startup readiness, Stop, and finalization still require successful status writes; a missing terminal status leaves health unknown, and preserved capture files alone do not establish a finalized session.
 
 A collector exit, lost GUI process, 30-minute capture limit, or 1 GB raw-log limit ends capture with an explicit failure. Original files remain available even if finalization fails. Do not treat a directory containing files as a successfully finalized session.
 

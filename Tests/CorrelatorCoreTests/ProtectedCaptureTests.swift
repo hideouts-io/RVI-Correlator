@@ -24,7 +24,7 @@ private enum AcquisitionFixtureFailure: Error { case streamEnded }
     let status = LiveCaptureStatus(phase: "running", startedAt: now, updatedAt: now,
                                    rviInterface: nil, rviStreamStartedAt: nil, pktapStreamStartedAt: nil,
                                    logStreamStartedAt: nil, rviPID: nil, pktapPID: nil, logPID: nil,
-                                   iosLogPID: nil, iosLogStreamStartedAt: nil, iosLogBytes: nil,
+                                   iosLogPID: nil, iosLogStreamStartedAt: nil, iosLogBytes: nil, iosLogStatus: nil,
                                    error: nil, rviPackets: nil, rviDropped: nil, pktapPackets: nil, pktapDropped: nil)
     #expect(try periodicCaptureStatusFailure(in: storage, update: { try persistCaptureStatus(status, to: storage) }) == nil)
     let statusURL = root.appendingPathComponent("status.json")
